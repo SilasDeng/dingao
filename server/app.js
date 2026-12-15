@@ -18,6 +18,16 @@ app.disable('x-powered-by');
 app.use(cors({ origin: true }));
 app.use(express.json({ limit: '256kb' }));
 
+// Netlify 有时会把函数入口路径一起传给 Express，例如
+// /.netlify/functions/api/health。这里统一还原成 /api/health。
+app.use((req, _res, next) => {
+  const prefix = '/.netlify/functions/api';
+  if (req.url?.startsWith(prefix)) {
+    req.url = `/api${req.url.slice(prefix.length)}` || '/api';
+  }
+  next();
+});
+
 app.get('/api/health', (_req, res) => {
   res.json({
     status: 'ok',
