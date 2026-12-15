@@ -54,12 +54,15 @@ dingao/
 │  ├─ main.jsx
 │  └─ styles.css
 ├─ server/
-│  ├─ index.js                     # Express API + 生产静态托管
+│  ├─ app.js                       # Express app（API + 本地静态托管）
+│  ├─ index.js                     # 本地启动入口
 │  ├─ provider.js                  # mock / OpenAI 兼容模型适配
 │  └─ mockProvider.js              # 确定性演示改写
+├─ api/index.js                    # Vercel Function 入口
+├─ vercel.json                     # Vercel 构建与 /api 路由
 ├─ scripts/smoke.mjs               # API 冒烟测试
-├─ .github/workflows/pages.yml     # 前端 GitHub Pages
-├─ render.yaml                     # 后端 Render 部署示例
+├─ .github/workflows/pages.yml     # 前端 GitHub Pages（可选）
+├─ render.yaml                     # Render 部署（需要绑卡时可用）
 └─ README.md
 ```
 
@@ -145,27 +148,26 @@ LLM_MODEL=gpt-4o-mini
 ## 部署说明（重要）
 
 GitHub 能托管**代码**和**前端静态页**，但不能运行 Express 后端。  
-所以“前端后端都放在 GitHub”要拆成：
+免费、不绑卡的方案是 **Vercel**：前端静态页和 API Function 放在同一个项目里，一个链接。
 
-- 前端：GitHub Pages
-- 后端：Render / Railway / Cloudflare / 你自己的服务器
-- 代码：全部在 GitHub
+### 方式 A：Vercel（推荐，不绑卡）
 
-### 方式 A：前端 Pages + 后端 Render
+1. 在 Vercel 导入 GitHub 仓库 `SilasDeng/dingao`。
+2. Framework Preset 会自动识别为 Vite；Build Command 用 `npm run build`，Output Directory 用 `dist`。
+3. Vercel 会读取根目录 `vercel.json`：
+   - `/api/*` 重写到 `api/index.js`
+   - `api/index.js` 导出 `server/app.js`
+4. 环境变量可留空，默认 `PROVIDER=mock`。
+5. 部署后访问 `https://你的项目.vercel.app/api/health`。
 
-1. 在 Render 新建 Web Service，连接 GitHub 仓库。
-2. Build Command：`npm install && npm run build`
-3. Start Command：`npm start`
-4. 环境变量：`PROVIDER=mock`（或真实模型配置）
-5. 部署后访问 `https://你的服务.onrender.com/api/health`。
-6. 在 GitHub 仓库的 **Settings → Secrets and variables → Actions → Variables** 添加：
-   - `VITE_API_BASE_URL=https://你的服务.onrender.com`
-7. 推送后 `pages.yml` 会构建前端到 GitHub Pages。
+### 方式 B：前端 Pages + 后端 Render
 
-### 方式 B：只部署一个 Render 服务
+Render 目前可能要求绑卡验证；如果以后可用：
 
-Render 的 `npm start` 会同时托管 `dist` 和 `/api`，前后端同源，不需要 CORS。  
-适合先让产品跑起来，再拆前端 Pages。
+1. 在 Render 新建 Web Service，Build Command：`npm install && npm run build`，Start Command：`npm start`。
+2. 部署后访问 `https://你的服务.onrender.com/api/health`。
+3. 在 GitHub 仓库的 **Settings → Secrets and variables → Actions → Variables** 添加 `VITE_API_BASE_URL=https://你的服务.onrender.com`。
+4. 推送后 `.github/workflows/pages.yml` 会部署前端。
 
 ### 不要做的事
 
