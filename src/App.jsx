@@ -142,7 +142,12 @@ export default function App() {
       if (!response.ok) throw new Error(data?.error?.message || '生成提案失败');
       setProposal(data);
     } catch (err) {
-      setError(err?.message || '生成提案失败，请重试。');
+      const isNetworkError = err?.message === 'Failed to fetch' || err?.name === 'TypeError';
+      setError(
+        isNetworkError
+          ? '后端 API 未连接。请检查 Netlify Function 是否已部署，或页面是否开启了访问保护。'
+          : err?.message || '生成提案失败，请重试。',
+      );
     } finally {
       setBusy(false);
     }
