@@ -150,7 +150,18 @@ LLM_MODEL=gpt-4o-mini
 GitHub 能托管**代码**和**前端静态页**，但不能运行 Express 后端。  
 免费、不绑卡的方案是 **Vercel**：前端静态页和 API Function 放在同一个项目里，一个链接。
 
-### 方式 A：Vercel（推荐，不绑卡）
+### 方式 A：Netlify（推荐，不绑卡，通常不要求手机）
+
+1. 打开 `https://app.netlify.com/start`，用 GitHub 登录。
+2. 选择仓库 `SilasDeng/dingao`。
+3. Netlify 会读取根目录的 `netlify.toml`：
+   - 构建 `npm run build`，发布 `dist`
+   - `/api/*` 转发到 `netlify/functions/api.js`
+   - `netlify/functions/api.js` 用 `serverless-http` 包住 Express
+4. 环境变量可留空，默认 `PROVIDER=mock`。
+5. 部署后访问 `https://你的项目.netlify.app/api/health`。
+
+### 方式 B：Vercel（不绑卡，但可能需要手机验证）
 
 1. 在 Vercel 导入 GitHub 仓库 `SilasDeng/dingao`。
 2. Framework Preset 会自动识别为 Vite；Build Command 用 `npm run build`，Output Directory 用 `dist`。
@@ -160,7 +171,7 @@ GitHub 能托管**代码**和**前端静态页**，但不能运行 Express 后�
 4. 环境变量可留空，默认 `PROVIDER=mock`。
 5. 部署后访问 `https://你的项目.vercel.app/api/health`。
 
-### 方式 B：前端 Pages + 后端 Render
+### 方式 C：前端 Pages + 后端 Render
 
 Render 目前可能要求绑卡验证；如果以后可用：
 
