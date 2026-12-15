@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: dingao-api
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PROVIDER
+        value: mock
+      # 换成你的 GitHub Pages 域名，例如 https://silasdeng.github.io
+      - key: CORS_ORIGIN
+        value: https://YOUR_GITHUB_USERNAME.github.io
+      # 如需真实模型，在 Render 控制台添加 LLM_API_KEY，不要写进仓库
+      - key: LLM_BASE_URL
+        value: https://api.openai.com/v1
+      - key: LLM_MODEL
+        value: gpt-4o-mini
