@@ -3,12 +3,10 @@ import cors from 'cors';
 import express from 'express';
 import path from 'node:path';
 import { existsSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { diffWords } from 'diff';
 import { createProposal } from './provider.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 const PROVIDER = (process.env.PROVIDER || 'mock').toLowerCase();
 
@@ -109,8 +107,9 @@ app.post('/api/apply', (req, res) => {
 });
 
 // 本地生产模式下，同一个服务同时托管前端构建产物和 API。
-// Vercel 由静态构建单独托管前端，API 由 api/index.js 进入。
-const distDir = path.join(__dirname, '..', 'dist');
+// Vercel / Netlify 由平台单独托管前端，API 只处理 /api。
+// 不用 import.meta.url：Netlify 将函数打成 CJS 时该值可能是 undefined。
+const distDir = path.resolve(process.cwd(), 'dist');
 if (existsSync(path.join(distDir, 'index.html'))) {
   app.use(express.static(distDir, { index: false }));
   app.use((req, res, next) => {
