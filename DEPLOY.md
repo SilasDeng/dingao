@@ -3,9 +3,25 @@
 ## 先明确边界
 
 GitHub 能托管**代码**和**前端静态页**，但不能运行 Express 后端。  
-不绑卡的方案是 **Vercel**：前端静态页和 API Function 放在同一个 Vercel 项目，一个链接。
+不绑卡的方案是 **Netlify 或 Vercel**：前端静态页和 API Function 放在同一个项目，一个链接。
 
-## 方案 A：Vercel（推荐，不需要绑定银行卡）
+## 方案 A：Netlify（推荐，不绑卡，通常不要求手机）
+
+1. 打开 `https://app.netlify.com/start`，用 GitHub 登录。
+2. 选择仓库 `SilasDeng/dingao`。
+3. Netlify 自动读取 `netlify.toml`：
+   - build: `npm run build`
+   - publish: `dist`
+   - functions: `netlify/functions`
+   - `/api/*` 重写到 `/.netlify/functions/api/:splat`
+4. 环境变量可留空，默认 `PROVIDER=mock`。
+5. 部署后验证：
+
+   ```text
+   https://你的项目.netlify.app/api/health
+   ```
+
+## 方案 B：Vercel（不绑卡，但可能要求手机验证）
 
 1. 打开 Vercel，使用 GitHub 登录。
 2. 导入仓库 `SilasDeng/dingao`。
@@ -31,7 +47,7 @@ GitHub 能托管**代码**和**前端静态页**，但不能运行 Express 后�
 7. 打开主页，走一遍：
    选段 → 更严谨 → 生成改动提案 → 接受并写入 → 撤销。
 
-## 方案 B：Render（需要绑卡时再用）
+## 方案 C：Render（需要绑卡时再用）
 
 Render 现在可能会要求信用卡验证。配置见仓库 `render.yaml`：
 
@@ -40,7 +56,7 @@ Render 现在可能会要求信用卡验证。配置见仓库 `render.yaml`：
 - 环境变量：`PROVIDER=mock`
 - 单服务同时托管前端和 API，同源，不需要 CORS
 
-## 方案 C：自己的服务器（腾讯云等）
+## 方案 D：自己的服务器（腾讯云等）
 
 1. 安装 Node.js 22+。
 2. `git clone`，`npm install && npm run build`。
