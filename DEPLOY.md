@@ -2,110 +2,58 @@
 
 ## 先明确边界
 
-GitHub Pages 只能托管前端静态文件，不能运行 Express。  
-所以代码可以全在 GitHub，但运行时必须拆：
+GitHub 能托管**代码**和**前端静态页**，但不能运行 Express 后端。  
+不绑卡的方案是 **Vercel**：前端静态页和 API Function 放在同一个 Vercel 项目，一个链接。
 
-```text
-GitHub（代码）
-  ├─ GitHub Pages（前端静态页）
-  └─ Render / 你的服务器（Express API）
-```
+## 方案 A：Vercel（推荐，不需要绑定银行卡）
 
-## 方案 A：一个 Render 服务（推荐先跑通）
-
-优点：前端和 API 同源，不需要 CORS，也不需要 GitHub Pages。  
-缺点：运行时不在 GitHub 域名下，链接是 `onrender.com`。
-
-1. 把 `dingao` 推到 GitHub 仓库。
-2. 在 Render 新建 **Web Service**，连接该仓库。
-3. Build Command：
-
-   ```bash
-   npm install && npm run build
-   ```
-
-4. Start Command：
-
-   ```bash
-   npm start
-   ```
-
-5. 环境变量：
+1. 打开 Vercel，使用 GitHub 登录。
+2. 导入仓库 `SilasDeng/dingao`。
+3. Framework Preset 自动识别为 Vite：
+   - Build Command：`npm run build`
+   - Output Directory：`dist`
+4. Vercel 会自动读取根目录 `vercel.json`：
+   - `/api/*` → `api/index.js`
+   - `api/index.js` 导入 `server/app.js`
+5. 环境变量可以先不填，默认 `PROVIDER=mock`。
+6. 部署完成后验证：
 
    ```text
-   NODE_ENV=production
-   PROVIDER=mock
+   https://你的项目.vercel.app/api/health
    ```
 
-6. 部署完成后打开：
+   应返回：
 
-   ```text
-   https://你的服务.onrender.com/
-   https://你的服务.onrender.com/api/health
+   ```json
+   { "status": "ok", "provider": "mock", "mock": true }
    ```
 
-7. 走一遍：选段 → 更严谨 → 生成 → 接受 → 撤销。
+7. 打开主页，走一遍：
+   选段 → 更严谨 → 生成改动提案 → 接受并写入 → 撤销。
 
-## 方案 B：前端 GitHub Pages + 后端 Render
+## 方案 B：Render（需要绑卡时再用）
 
-### 1. 先部署后端
+Render 现在可能会要求信用卡验证。配置见仓库 `render.yaml`：
 
-按方案 A 部署，但只把 Render 当 API：
-
-```text
-NODE_ENV=production
-PROVIDER=mock
-CORS_ORIGIN=https://你的用户名.github.io
-```
-
-确认：
-
-```bash
-curl https://你的服务.onrender.com/api/health
-```
-
-### 2. 在 GitHub 配变量
-
-仓库 **Settings → Secrets and variables → Actions → Variables**：
-
-```text
-VITE_API_BASE_URL = https://你的服务.onrender.com
-```
-
-### 3. 推送并部署前端
-
-把代码推到 `main` 后，`.github/workflows/pages.yml` 会自动构建并部署。
-
-项目页面的地址会是：
-
-```text
-https://你的用户名.github.io/仓库名/
-```
-
-如果仓库名不是 `你的用户名.github.io`，工作流会自动把 `VITE_BASE_PATH` 设为 `/仓库名/`。
-
-### 4. 检查
-
-- 打开 Pages 页面，开发者工具 Network 里 `/api/health` 应返回 200；
-- 不要出现 `API 未连接`；
-- 选段后生成提案，来源/理由和 diff 正常；
-- 接受后撤销能回到原文。
+- Build Command：`npm install && npm run build`
+- Start Command：`npm start`
+- 环境变量：`PROVIDER=mock`
+- 单服务同时托管前端和 API，同源，不需要 CORS
 
 ## 方案 C：自己的服务器（腾讯云等）
 
 1. 安装 Node.js 22+。
-2. `git clone` 仓库，`npm install && npm run build`。
-3. 用 `pm2` 或 systemd 跑 `npm start`。
-4. Nginx 反代 80/443 到 3001。
-5. 配置 `CORS_ORIGIN`，前端设置 `VITE_API_BASE_URL`。
-6. 不要把 3001 直接暴露成无鉴权公网 API；这是 Demo，不是生产。
+2. `git clone`，`npm install && npm run build`。
+3. `npm start` 启动，端口 3001。
+4. 用 Nginx 反代 80/443 到 3001。
+5. 当前无登录，不要直接暴露为生产 API；需要加限流、鉴权、日志。
 
 ## 安全边界
 
 - `.env` 不提交；
 - `LLM_API_KEY` 只在后端；
-- 生产环境至少加限流、请求大小限制和鉴权；
-- 当前 MVP 没有登录、数据库、多人协作，这是故意的范围控制。
+- 当前 MVP 没有登录、数据库、多人协作，这是故意的范围控制；
+- CORS 目前是 demo 级别（允许任意来源），加登录后必须改白名单。
 
 ## 部署后验收
 
