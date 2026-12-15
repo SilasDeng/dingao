@@ -1,4 +1,4 @@
-﻿const QUICK_ACTIONS = [
+const QUICK_ACTIONS = [
   { label: '更严谨', value: '把这段改得更严谨，补一个限定条件' },
   { label: '压缩一半', value: '压缩到一半，保留核心判断' },
   { label: '补一个反例', value: '补一个反例，避免单边结论' },
@@ -168,7 +168,13 @@ export function ProposalPanel({
 
       <div className="panel-foot">
         <span>选区外内容不发送、不修改</span>
-        <span>{provider.mock ? 'Mock 结果会明确标注' : '真实模型结果'}</span>
+        <span>
+          {!provider.online
+            ? 'API 未连接'
+            : provider.mock
+              ? 'Mock 结果会明确标注'
+              : '真实模型结果'}
+        </span>
       </div>
     </aside>
   );
